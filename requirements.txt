@@ -1,0 +1,15 @@
+# Ghostkey — week 1.
+#
+# Week 1 has ZERO third-party dependencies on purpose: the estate, the graph,
+# the queries and the smoke test are standard library only, so the whole thing
+# runs on a clean machine with no venv and no network.
+#
+# The one optional dependency is the Neo4j driver, needed only if you want to
+# push the graph into AuraDB instead of running data/load.cypher by hand:
+#
+#   pip install -r requirements.txt
+#
+# Week 2 adds the normaliser client (Nebius Token Factory is OpenAI-compatible,
+# so it needs only `httpx`).
+
+neo4j>=5.14,<6.0 ; python_version >= "3.10"

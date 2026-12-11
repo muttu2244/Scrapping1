@@ -1,0 +1,128 @@
+{
+  "contract_version": "1.0",
+  "generated_by": "ghostkey.estate",
+  "seed": 1337,
+  "as_of": "2026-12-07",
+  "dormant_days": 90,
+  "estate": {
+    "identities": 300,
+    "agents": 12,
+    "roles": 60,
+    "resources": 40,
+    "tools": 12,
+    "teams": 6,
+    "edges": 965,
+    "by_rel": {
+      "CAN_ASSUME": 2,
+      "CAN_CALL": 14,
+      "ENCRYPTED_WITH": 3,
+      "GRANTS": 120,
+      "HAS_ROLE": 429,
+      "HOLDS": 12,
+      "ON": 120,
+      "OWNS": 265
+    }
+  },
+  "crown_jewels": {
+    "total": 9,
+    "regulated": [
+      "payments-db",
+      "ledger-db",
+      "keyvault",
+      "payment-api",
+      "signing-service"
+    ],
+    "pii": [
+      "customer-pii-bucket",
+      "hr-records-db",
+      "kyc-documents-bucket",
+      "audit-log-archive"
+    ]
+  },
+  "planted_chains": [
+    {
+      "id": "chain-1-support-agent-to-payments",
+      "story": "The support agent can call an MCP tool whose manifest hands it a service account with write access to the payments database.",
+      "start": "agent-support-bot",
+      "exact": true,
+      "expect_reach": {
+        "payments-db": {
+          "sensitivity": "regulated",
+          "hops": 5
+        },
+        "customer-pii-bucket": {
+          "sensitivity": "pii",
+          "hops": 5
+        },
+        "ledger-db": {
+          "sensitivity": "regulated",
+          "hops": 5
+        },
+        "keyvault": {
+          "sensitivity": "regulated",
+          "hops": 6
+        }
+      }
+    },
+    {
+      "id": "chain-2-ci-token-to-keyvault",
+      "story": "A CI token can impersonate the deploy identity, which holds a wildcard role on the key vault and the signing service.",
+      "start": "ci-token-deploy",
+      "exact": false,
+      "expect_reach": {
+        "keyvault": {
+          "sensitivity": "regulated",
+          "hops": 4
+        },
+        "signing-service": {
+          "sensitivity": "regulated",
+          "hops": 4
+        },
+        "payment-api": {
+          "sensitivity": "regulated",
+          "hops": 4
+        }
+      }
+    },
+    {
+      "id": "chain-3-dormant-admin",
+      "story": "A backup service account last used 19 months ago still holds admin on the key vault and delete on the payment API, and has no owner.",
+      "start": "sa-legacy-backup",
+      "exact": true,
+      "expect_reach": {
+        "keyvault": {
+          "sensitivity": "regulated",
+          "hops": 3
+        },
+        "payment-api": {
+          "sensitivity": "regulated",
+          "hops": 3
+        }
+      }
+    }
+  ],
+  "expected_findings": {
+    "q2_injection_agents": [
+      "agent-billing-assistant",
+      "agent-support-bot"
+    ],
+    "q3_dormant_privileged": [
+      "sa-legacy-backup",
+      "api-key-partner-sync"
+    ],
+    "q6_unowned": [
+      "sa-legacy-backup",
+      "api-key-partner-sync"
+    ]
+  },
+  "invariants": {
+    "max_hops": 6,
+    "evidence_on_every_edge": true,
+    "path_precision_target": "100%"
+  },
+  "known_defects": [
+    "Any identity holding a wildcard role reaches every resource that role touches; the estate cannot distinguish read-only wildcards.",
+    "CAN_ASSUME is modelled as unconditional: no MFA, session-length or approval gate is captured.",
+    "Q3 uses direct HAS_ROLE bindings only, so a dormant identity that reaches privilege through CAN_ASSUME is not reported by Q3."
+  ]
+}
